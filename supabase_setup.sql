@@ -3,7 +3,8 @@
 -- 特色：
 --   1. 支援無限多場活動（主辦人隨時線上建立新場次、設定許願截止日期）
 --   2. 參加者領取任務卡支援「專屬免密碼查詢連結」與「暱稱＋4 位數密碼」雙軌驗證
---   3. 啟用 RLS 嚴格防偷看 + 主辦人防暴雷（所有讀取皆透過安全 RPC 函式）
+--   3. 許願截止時間一到自動抽籤（截止後第一次有人查詢時執行），主辦人也可手動提前抽
+--   4. 啟用 RLS 嚴格防偷看 + 主辦人防暴雷（所有讀取皆透過安全 RPC 函式）
 -- 使用方式：到 Supabase Dashboard -> SQL Editor -> 貼上全文並按 Run
 -- ============================================================================
 
@@ -43,6 +44,60 @@ alter table public.xmas_participants enable row level security;
 -- ============================================================================
 -- 4. 安全 RPC 函式（SECURITY DEFINER）
 -- ============================================================================
+
+-- 4-0. 內部抽籤：隨機排成一圈，每人送給下一位（不會抽到自己）。只供其他函式呼叫。
+create or replace function public._draw_event(p_event_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_ids uuid[];
+  v_len int;
+  i int;
+begin
+  select array_agg(id order by random()) into v_ids
+  from public.xmas_participants
+  where event_id = p_event_id;
+
+  v_len := coalesce(array_length(v_ids, 1), 0);
+  if v_len < 3 then
+    raise exception '至少需要 3 位參加者才能進行交換抽籤';
+  end if;
+
+  for i in 1..v_len loop
+    update public.xmas_participants
+    set assigned_to_id = v_ids[(i % v_len) + 1]
+    where id = v_ids[i];
+  end loop;
+
+  update public.xmas_events set status = 'drawn' where id = p_event_id;
+end;
+$$;
+
+-- 4-0b. 截止時間已過、仍未抽籤且滿 3 人 → 自動抽籤。有人查詢活動或領卡時先呼叫一次。
+create or replace function public._auto_draw_if_due(p_event_code text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_event record;
+begin
+  select * into v_event from public.xmas_events
+  where event_code = upper(trim(p_event_code))
+  for update;
+  if v_event is null or v_event.status <> 'open' or now() <= v_event.deadline_at then
+    return;
+  end if;
+  if (select count(*) from public.xmas_participants where event_id = v_event.id) < 3 then
+    return;
+  end if;
+  perform public._draw_event(v_event.id);
+end;
+$$;
 
 -- 4-1. 主辦人建立新活動（自動產生唯一活動代碼 XMAS-XXXX）
 create or replace function public.create_event(
@@ -101,6 +156,7 @@ declare
   v_event record;
   v_count int;
 begin
+  perform public._auto_draw_if_due(p_event_code);
   select * into v_event from public.xmas_events where event_code = upper(trim(p_event_code));
   if v_event is null then
     raise exception '找不到這個活動代碼，請確認連結或代碼是否正確';
@@ -216,12 +272,13 @@ declare
   v_me record;
   v_target record;
 begin
+  perform public._auto_draw_if_due(p_event_code);
   select * into v_event from public.xmas_events where event_code = upper(trim(p_event_code));
   if v_event is null or trim(p_password) <> v_event.event_password then
     raise exception '活動代碼或密碼錯誤';
   end if;
   if v_event.status = 'open' then
-    raise exception '主辦人還沒按下開始抽籤喔！';
+    raise exception '還沒抽籤喔！許願截止時間一到就會自動抽籤';
   end if;
 
   select * into v_me from public.xmas_participants
@@ -263,6 +320,7 @@ declare
   v_me record;
   v_target record;
 begin
+  perform public._auto_draw_if_due(p_event_code);
   select * into v_event from public.xmas_events where event_code = upper(trim(p_event_code));
   if v_event is null then
     raise exception '找不到這個活動代碼';
@@ -279,6 +337,7 @@ begin
       'status', 'open',
       'event_title', v_event.title,
       'deadline_at', v_event.deadline_at,
+      'deadline_passed', now() > v_event.deadline_at,
       'nickname', v_me.nickname
     );
   end if;
@@ -315,6 +374,7 @@ as $$
 declare
   v_event record;
 begin
+  perform public._auto_draw_if_due(p_event_code);
   select * into v_event from public.xmas_events where event_code = upper(trim(p_event_code));
   if v_event is null or trim(p_host_password) <> v_event.host_password then
     raise exception '主辦人密碼錯誤';
@@ -376,7 +436,7 @@ begin
 end;
 $$;
 
--- 4-10. 主辦人一鍵執行隨機錯排抽籤
+-- 4-10. 主辦人手動提前抽籤（備援；截止後系統也會自動抽）
 create or replace function public.host_run_draw(
   p_event_code text,
   p_host_password text
@@ -388,11 +448,10 @@ set search_path = public
 as $$
 declare
   v_event record;
-  v_ids uuid[];
-  v_len int;
-  i int;
 begin
-  select * into v_event from public.xmas_events where event_code = upper(trim(p_event_code));
+  select * into v_event from public.xmas_events
+  where event_code = upper(trim(p_event_code))
+  for update;
   if v_event is null or trim(p_host_password) <> v_event.host_password then
     raise exception '主辦人密碼錯誤';
   end if;
@@ -400,22 +459,7 @@ begin
     raise exception '已經完成抽籤囉！';
   end if;
 
-  select array_agg(id order by random()) into v_ids
-  from public.xmas_participants
-  where event_id = v_event.id;
-
-  v_len := coalesce(array_length(v_ids, 1), 0);
-  if v_len < 3 then
-    raise exception '至少需要 3 位參加者才能進行交換抽籤';
-  end if;
-
-  for i in 1..v_len loop
-    update public.xmas_participants
-    set assigned_to_id = v_ids[(i % v_len) + 1]
-    where id = v_ids[i];
-  end loop;
-
-  update public.xmas_events set status = 'drawn' where id = v_event.id;
+  perform public._draw_event(v_event.id);
   return jsonb_build_object('ok', true, 'status', 'drawn');
 end;
 $$;
@@ -488,7 +532,9 @@ begin
 end;
 $$;
 
--- 5. 授權 anon 角色呼叫上述安全 RPC 函式
+-- 5. 授權 anon 角色呼叫上述安全 RPC 函式（內部函式 _draw_event / _auto_draw_if_due 不開放）
+revoke execute on function public._draw_event(uuid) from public, anon, authenticated;
+revoke execute on function public._auto_draw_if_due(text) from public, anon, authenticated;
 grant execute on function public.create_event(text, timestamptz, text, text) to anon, authenticated;
 grant execute on function public.verify_event_password(text, text) to anon, authenticated;
 grant execute on function public.get_participant_names(text, text) to anon, authenticated;

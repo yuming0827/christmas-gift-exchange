@@ -1,0 +1,20 @@
+name: Keep Supabase awake
+
+# Supabase 免費專案連續 7 天沒有請求會自動暫停；每 3 天查一次資料庫讓它保持運作。
+on:
+  schedule:
+    - cron: "0 3 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query database
+        run: |
+          body=$(curl -s -X POST "https://rsxdzqylojvqteexiwxr.supabase.co/rest/v1/rpc/verify_event_password" \
+            -H "apikey: sb_publishable_QGl51tEZfEaUM4crrwXsKg_dZOak2QT" \
+            -H "Content-Type: application/json" \
+            -d '{"p_event_code":"KEEP-ALIVE","p_password":"-"}')
+          echo "$body"
+          echo "$body" | grep -q '"P0001"'

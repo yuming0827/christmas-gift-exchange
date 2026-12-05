@@ -88,16 +88,8 @@
     <!-- Top Utility Bar -->
     <div class="flex items-center justify-between gap-2 mb-3">
       <div class="flex items-center gap-2">
-        <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          本機試玩模式
-        </span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="openSetupBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 transition">
-          <i data-lucide="cloud" class="w-3.5 h-3.5 text-emerald-700"></i>
-          雲端設定
-        </button>
         <button id="logoutBtn" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:text-red-700 hover:border-red-200 transition">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           切換活動
@@ -194,20 +186,6 @@
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </form>
-
-        <div id="demoHintBox" class="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-xs text-amber-950 space-y-2">
-          <div class="font-bold flex items-center gap-1.5">
-            <i data-lucide="info" class="w-4 h-4 text-amber-700"></i>
-            <span>本機試玩模式（支援建立無限多場次，預設 1 場範例活動）</span>
-          </div>
-          <p class="leading-relaxed">
-            範例代碼：<code class="px-1.5 py-0.5 rounded bg-white border border-amber-200 font-bold">DEMO2026</code>　｜　活動密碼：<code class="px-1.5 py-0.5 rounded bg-white border border-amber-200 font-bold">XMAS2026</code>　｜　主辦密碼：<code class="px-1.5 py-0.5 rounded bg-white border border-amber-200 font-bold">HOST2026</code>
-          </p>
-          <div id="demoEventsQuickList" class="flex flex-wrap gap-1.5 pt-0.5"></div>
-          <button id="quickFillDemoBtn" type="button" class="text-red-700 font-bold underline underline-offset-2 hover:text-red-900">
-            一鍵進入預設範例活動 →
-          </button>
-        </div>
       </div>
 
       <!-- SUB-VIEW 1B: Host Create New Event -->
@@ -233,7 +211,7 @@
           <div>
             <label for="newEventDeadlineInput" class="block text-sm font-semibold text-stone-700 mb-1">
               許願截止日期與時間
-              <span class="text-xs font-normal text-stone-400">（逾期自動鎖定表單）</span>
+              <span class="text-xs font-normal text-stone-400">（時間一到自動抽籤）</span>
             </label>
             <input
               id="newEventDeadlineInput"
@@ -347,7 +325,7 @@
             <i data-lucide="check-circle-2" class="w-6 h-6"></i>
           </div>
           <h3 id="wishClosedTitle" class="text-lg font-bold text-stone-900">許願已截止並完成抽籤！</h3>
-          <p id="wishClosedDesc" class="text-sm text-stone-600">請前往「領取任務」分頁，輸入你的暱稱與個人 4 位數密碼查看你要準備的禮物提示。</p>
+          <p id="wishClosedDesc" class="text-sm text-stone-600">打開當初收到的專屬連結就能看任務卡；或到「領取任務」分頁用暱稱＋4 位數密碼查看。</p>
           <button id="goToResultFromClosedBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">
             <span>前往領取我的任務卡</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -475,7 +453,7 @@
                 <span>複製專屬查詢連結</span>
               </button>
             </div>
-            <p class="text-[11px] text-emerald-800/80">抽籤後點這條連結就能免輸入密碼直接打開任務卡，若遺失連結也能改用「暱稱＋4 位數密碼」查詢。</p>
+            <p class="text-[11px] text-emerald-800/80">截止時間一到會自動抽籤，之後點這條連結就能直接打開任務卡。遺失連結也能改用「暱稱＋4 位數密碼」查詢。</p>
           </div>
           <button id="submitAnotherBtn" type="button" class="text-xs font-semibold text-stone-500 hover:text-red-700 underline underline-offset-2">
             幫另一位同行親友填寫
@@ -505,7 +483,7 @@
           <h3 class="text-lg font-bold text-stone-900">尚未進行抽籤</h3>
           <p class="text-sm text-stone-600 leading-relaxed">
             目前已有 <strong id="waitingCountNum" class="text-emerald-700">0</strong> 位夥伴完成許願。<br />
-            等截止時間到或全員到齊、主辦人按下「開始抽籤」後，就能回來這裡拆開你的聖誕任務卡！
+            許願截止時間一到，系統會自動抽籤。到時打開你的專屬連結，或回來這裡就能拆開聖誕任務卡！
           </p>
         </div>
 
@@ -565,9 +543,6 @@
             </form>
           </div>
 
-          <div id="demoPinHint" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2">
-            試玩提示：預設範例場次的 4 位參加者（阿明、小美、凱文、雅婷）密碼皆為 <code class="font-bold bg-white px-1 rounded">1225</code>，或可用專屬查詢碼 <code class="font-bold bg-white px-1 rounded">DEMO-MING</code> 測試免密碼領取。
-          </div>
         </div>
 
         <!-- Opened Envelope Result -->
@@ -686,7 +661,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button id="runDrawBtn" type="button" class="py-3.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md shadow-red-900/15 transition flex items-center justify-center gap-2">
                 <i data-lucide="shuffle" class="w-4 h-4"></i>
-                <span>全員到齊，開始隨機抽籤</span>
+                <span>提前抽籤（不等截止時間）</span>
               </button>
               <button id="revealAllBtn" type="button" class="py-3.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold text-sm transition flex items-center justify-center gap-2">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -707,13 +682,6 @@
               <span id="hostCountText" class="text-xs font-bold text-emerald-700">0 人</span>
             </div>
             <div id="hostRosterList" class="divide-y divide-stone-100"></div>
-          </div>
-
-          <!-- Demo Reset Button -->
-          <div id="demoResetWrap" class="text-center">
-            <button id="resetDemoBtn" type="button" class="text-xs font-semibold text-stone-500 hover:text-red-700 underline underline-offset-2">
-              重置本機試玩資料（恢復預設範例場次）
-            </button>
           </div>
         </div>
       </section>
@@ -755,38 +723,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Supabase Cloud Setup -->
-  <div id="setupModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4 animate-pop">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-stone-900 flex items-center gap-2">
-          <i data-lucide="cloud" class="w-5 h-5 text-emerald-700"></i>
-          <span>Supabase 雲端多人連線設定</span>
-        </h3>
-        <button id="closeSetupModalBtn" type="button" class="p-1.5 rounded-full hover:bg-stone-100 text-stone-500">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <p class="text-xs text-stone-600 leading-relaxed">
-        填入你的免費 Supabase 專案網址與 Publishable / Anon Key 後即可切換為多人即時連線模式，且可無限次建立不同活動場次；留空則使用本機試玩模式。
-      </p>
-      <form id="setupForm" class="space-y-3">
-        <div>
-          <label for="supabaseUrlInput" class="block text-xs font-bold text-stone-700 mb-1">Supabase Project URL</label>
-          <input id="supabaseUrlInput" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
-        </div>
-        <div>
-          <label for="supabaseKeyInput" class="block text-xs font-bold text-stone-700 mb-1">Supabase Anon / Publishable Key</label>
-          <input id="supabaseKeyInput" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
-        </div>
-        <div class="flex items-center gap-2 pt-1">
-          <button id="switchDemoBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition">切回試玩模式</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">儲存並套用連線</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-stone-900 text-white text-xs font-semibold shadow-xl flex items-center gap-2">
     <span id="toastText"></span>
@@ -794,16 +730,12 @@
 
   <script>
     // =========================================================================
-    // 1. SUPABASE 雲端設定區（正式部署到 Vercel / Cloudflare Pages 時填寫這裡）
-    //    若留空，系統會自動以「本機試玩模式」啟動，支援建立多個試玩場次。
+    // 1. SUPABASE 連線設定
     // =========================================================================
     const SUPABASE_CONFIG = {
       url: "https://rsxdzqylojvqteexiwxr.supabase.co",
       anonKey: "sb_publishable_QGl51tEZfEaUM4crrwXsKg_dZOak2QT"
     };
-
-    const DEMO_STORAGE_KEY = "xmas_zhuyin_multi_events_demo_v2";
-    const CLOUD_STORAGE_KEY = "xmas_zhuyin_cloud_cfg_v1";
 
     const ALL_ZHUYIN = [
       "ㄅ","ㄆ","ㄇ","ㄈ","ㄉ","ㄊ","ㄋ","ㄌ",
@@ -863,24 +795,6 @@
       return !isNaN(t) && Date.now() > t;
     }
 
-    function generateEventCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "XMAS-";
-      for (let i = 0; i < 4; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return code;
-    }
-
-    function generateClaimToken() {
-      const chars = "abcdefghjkmnpqrstuvwxyz23456789";
-      let t = "";
-      for (let i = 0; i < 12; i++) {
-        t += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return t;
-    }
-
     function buildShareUrl(eventCode) {
       if (window.location.href.startsWith("http")) {
         const u = new URL(window.location.href);
@@ -911,7 +825,7 @@
 
     function buildInviteMessage({ title, eventCode, eventPassword, deadlineAt }) {
       const link = buildShareUrl(eventCode);
-      const deadlineStr = deadlineAt ? `\n⏰ 許願截止：${formatDisplayDate(deadlineAt)}` : "";
+      const deadlineStr = deadlineAt ? `\n⏰ 許願截止：${formatDisplayDate(deadlineAt)}（截止後自動抽籤，用許願後拿到的專屬連結看任務）` : "";
       return `🎄 ${title}（注音提示交換禮物）開跑囉！\n快點連結許下你想要的禮物，系統會自動轉成注音首音隨機分配給大家：\n👉 專屬連結：${link}\n🏷️ 活動代碼：${eventCode}\n🔑 通關密碼：${eventPassword}${deadlineStr}`;
     }
 
@@ -998,129 +912,10 @@
     }
 
     // =========================================================================
-    // 3. MULTI-EVENT DATA ADAPTER (Local Demo Mode & Real Supabase RPC Mode)
+    // 3. DATA ADAPTER (Supabase RPC)
     // =========================================================================
-    function getActiveCloudConfig() {
-      if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey) {
-        return { url: SUPABASE_CONFIG.url.replace(/\/$/, ""), anonKey: SUPABASE_CONFIG.anonKey };
-      }
-      try {
-        const saved = localStorage.getItem(CLOUD_STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.url && parsed.anonKey) {
-            return { url: parsed.url.replace(/\/$/, ""), anonKey: parsed.anonKey };
-          }
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    function getDefaultDemoData() {
-      const defaultDeadline = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
-      defaultDeadline.setHours(23, 59, 0, 0);
-      return {
-        events: {
-          DEMO2026: {
-            eventCode: "DEMO2026",
-            title: "2026 好友聖誕交換禮物",
-            deadlineAt: defaultDeadline.toISOString(),
-            eventPassword: "XMAS2026",
-            hostPassword: "HOST2026",
-            status: "open",
-            participants: [
-              {
-                id: "demo-1",
-                nickname: "阿明",
-                pin: "1225",
-                claimToken: "DEMO-MING",
-                giftName: "藍牙耳機",
-                zhuyinHints: ["ㄌ", "ㄧ", "ㄦ", "ㄐ"],
-                extraHint: "每天搭捷運通勤都會用到，希望戴起來舒服",
-                assignedToId: null,
-                createdAt: "2026-12-04T09:15:00+08:00"
-              },
-              {
-                id: "demo-2",
-                nickname: "小美",
-                pin: "1225",
-                claimToken: "DEMO-MEI",
-                giftName: "香氛蠟燭",
-                zhuyinHints: ["ㄒ", "ㄈ", "ㄌ", "ㄓ"],
-                extraHint: "冬天晚上在房間放鬆用，偏愛木質調或暖暖的味道",
-                assignedToId: null,
-                createdAt: "2026-12-04T09:28:00+08:00"
-              },
-              {
-                id: "demo-3",
-                nickname: "凱文",
-                pin: "1225",
-                claimToken: "DEMO-KEVIN",
-                giftName: "Switch 遊戲",
-                zhuyinHints: ["S", "ㄧ", "ㄒ"],
-                extraHint: "過年連假可以跟朋友在客廳一起玩的東西",
-                assignedToId: null,
-                createdAt: "2026-12-04T09:42:00+08:00"
-              },
-              {
-                id: "demo-4",
-                nickname: "雅婷",
-                pin: "1225",
-                claimToken: "DEMO-TING",
-                giftName: "保溫杯",
-                zhuyinHints: ["ㄅ", "ㄨ", "ㄅ"],
-                extraHint: "辦公室必備，冬天裝熱拿鐵才不會一下子就冷掉",
-                assignedToId: null,
-                createdAt: "2026-12-04T10:05:00+08:00"
-              }
-            ]
-          }
-        }
-      };
-    }
-
-    function loadDemoDb() {
-      try {
-        const raw = localStorage.getItem(DEMO_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.events) return parsed;
-        }
-      } catch (e) {}
-      const def = getDefaultDemoData();
-      saveDemoDb(def);
-      return def;
-    }
-
-    function saveDemoDb(db) {
-      try {
-        localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(db));
-      } catch (e) {}
-    }
-
-    function getDemoEvent(db, eventCode) {
-      const key = String(eventCode || "").trim().toUpperCase();
-      return db.events[key] || null;
-    }
-
-    function assignDerangement(participants) {
-      const ids = participants.map((p) => p.id);
-      for (let i = ids.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [ids[i], ids[j]] = [ids[j], ids[i]];
-      }
-      const assignMap = new Map();
-      for (let i = 0; i < ids.length; i++) {
-        assignMap.set(ids[i], ids[(i + 1) % ids.length]);
-      }
-      participants.forEach((p) => {
-        p.assignedToId = assignMap.get(p.id);
-      });
-    }
-
     async function callSupabaseRpc(fnName, payload) {
-      const cfg = getActiveCloudConfig();
-      if (!cfg) throw new Error("尚未設定 Supabase 連線資訊");
+      const cfg = SUPABASE_CONFIG;
       const res = await fetch(`${cfg.url}/rest/v1/rpc/${fnName}`, {
         method: "POST",
         headers: {
@@ -1145,282 +940,111 @@
     }
 
     const api = {
-      isCloud() {
-        return Boolean(getActiveCloudConfig());
-      },
-
       async createEvent({ title, deadlineAt, eventPassword, hostPassword }) {
-        if (this.isCloud()) {
-          return await callSupabaseRpc("create_event", {
-            p_title: title,
-            p_deadline_at: deadlineAt,
-            p_event_password: eventPassword,
-            p_host_password: hostPassword
-          });
-        }
-        const db = loadDemoDb();
-        let code = generateEventCode();
-        while (db.events[code]) code = generateEventCode();
-        db.events[code] = {
-          eventCode: code,
-          title,
-          deadlineAt,
-          eventPassword,
-          hostPassword,
-          status: "open",
-          participants: []
-        };
-        saveDemoDb(db);
-        return { event_code: code, title, deadline_at: deadlineAt };
+        return await callSupabaseRpc("create_event", {
+          p_title: title,
+          p_deadline_at: deadlineAt,
+          p_event_password: eventPassword,
+          p_host_password: hostPassword
+        });
       },
 
       async verifyEventAccess(eventCode, password) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("verify_event_password", {
-            p_event_code: code,
-            p_password: password
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev) throw new Error("找不到這個活動代碼，請確認連結或代碼是否正確");
-        if (password.trim() !== ev.eventPassword) {
-          throw new Error("活動密碼錯誤，請確認聊天室群組公告的密碼");
-        }
-        return {
-          event_code: ev.eventCode,
-          title: ev.title,
-          deadline_at: ev.deadlineAt,
-          status: ev.status,
-          count: ev.participants.length
-        };
+        return await callSupabaseRpc("verify_event_password", {
+          p_event_code: code,
+          p_password: password
+        });
       },
 
       async getParticipantNames(eventCode, eventPassword) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("get_participant_names", {
-            p_event_code: code,
-            p_password: eventPassword
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev) return [];
-        return ev.participants.map((p) => ({
-          id: p.id,
-          nickname: p.nickname,
-          created_at: p.createdAt
-        }));
+        return await callSupabaseRpc("get_participant_names", {
+          p_event_code: code,
+          p_password: eventPassword
+        });
       },
 
       async submitWish(eventCode, eventPassword, { nickname, pin, giftName, zhuyinHints, extraHint }) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("submit_wish", {
-            p_event_code: code,
-            p_password: eventPassword,
-            p_nickname: nickname,
-            p_pin: pin,
-            p_gift: giftName,
-            p_zhuyin: zhuyinHints,
-            p_extra_hint: extraHint
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev) throw new Error("找不到活動");
-        if (ev.status !== "open") throw new Error("活動已經完成抽籤，無法再新增許願囉！");
-        if (isDeadlinePassed(ev.deadlineAt)) throw new Error("已超過許願截止時間，請聯絡主辦人調整截止日");
-        if (ev.participants.some((p) => p.nickname.toLowerCase() === nickname.toLowerCase())) {
-          throw new Error("這個暱稱已經有人使用，請加上小區別（例如：小明A）");
-        }
-        const claimToken = generateClaimToken();
-        ev.participants.push({
-          id: "demo-" + Date.now(),
-          nickname,
-          pin,
-          claimToken,
-          giftName,
-          zhuyinHints,
-          extraHint,
-          assignedToId: null,
-          createdAt: new Date().toISOString()
+        return await callSupabaseRpc("submit_wish", {
+          p_event_code: code,
+          p_password: eventPassword,
+          p_nickname: nickname,
+          p_pin: pin,
+          p_gift: giftName,
+          p_zhuyin: zhuyinHints,
+          p_extra_hint: extraHint
         });
-        saveDemoDb(db);
-        return { ok: true, claim_token: claimToken };
       },
 
       async getAssignmentByToken(eventCode, claimToken) {
         const code = String(eventCode || "").trim().toUpperCase();
         const tok = extractClaimToken(claimToken);
         if (!tok) throw new Error("請輸入有效的專屬查詢連結或查詢碼");
-        if (this.isCloud()) {
-          return await callSupabaseRpc("get_assignment_by_token", {
-            p_event_code: code,
-            p_claim_token: tok
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev) throw new Error("找不到這個活動代碼");
-        const me = ev.participants.find((p) => (p.claimToken || "").toLowerCase() === tok.toLowerCase());
-        if (!me) throw new Error("找不到這個專屬查詢連結／查詢碼，請確認是否複製完整");
-        if (ev.status === "open") {
-          return {
-            status: "open",
-            event_title: ev.title,
-            deadline_at: ev.deadlineAt,
-            nickname: me.nickname
-          };
-        }
-        const target = ev.participants.find((p) => p.id === me.assignedToId);
-        if (!target) throw new Error("配對資料異常，請通知主辦人");
-        return {
-          status: ev.status,
-          event_title: ev.title,
-          deadline_at: ev.deadlineAt,
-          nickname: me.nickname,
-          zhuyin_hints: target.zhuyinHints,
-          extra_hint: target.extraHint
-        };
+        return await callSupabaseRpc("get_assignment_by_token", {
+          p_event_code: code,
+          p_claim_token: tok
+        });
       },
 
       async getMyAssignment(eventCode, eventPassword, nickname, pin) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("get_my_assignment", {
-            p_event_code: code,
-            p_password: eventPassword,
-            p_nickname: nickname,
-            p_pin: pin
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev) throw new Error("找不到活動");
-        if (ev.status === "open") throw new Error("主辦人還沒按下開始抽籤喔！");
-        const me = ev.participants.find((p) => p.nickname.toLowerCase() === nickname.toLowerCase());
-        if (!me) throw new Error("找不到這個暱稱");
-        if (me.pin !== pin) throw new Error("個人 4 位數密碼錯誤，請再確認一次");
-        const target = ev.participants.find((p) => p.id === me.assignedToId);
-        if (!target) throw new Error("配對資料異常，請通知主辦人");
-        return {
-          zhuyin_hints: target.zhuyinHints,
-          extra_hint: target.extraHint
-        };
+        return await callSupabaseRpc("get_my_assignment", {
+          p_event_code: code,
+          p_password: eventPassword,
+          p_nickname: nickname,
+          p_pin: pin
+        });
       },
 
       async verifyHost(eventCode, hostPassword) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("verify_host_password", {
-            p_event_code: code,
-            p_host_password: hostPassword
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev || hostPassword.trim() !== ev.hostPassword) {
-          throw new Error("主辦人密碼錯誤");
-        }
-        return { ok: true, status: ev.status };
+        return await callSupabaseRpc("verify_host_password", {
+          p_event_code: code,
+          p_host_password: hostPassword
+        });
       },
 
       async hostUpdateDeadline(eventCode, hostPassword, deadlineAt) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("host_update_deadline", {
-            p_event_code: code,
-            p_host_password: hostPassword,
-            p_deadline_at: deadlineAt
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev || hostPassword.trim() !== ev.hostPassword) throw new Error("主辦人密碼錯誤");
-        if (ev.status !== "open") throw new Error("抽籤後無法更改許願截止時間");
-        ev.deadlineAt = deadlineAt;
-        saveDemoDb(db);
-        return { ok: true, deadline_at: deadlineAt };
+        return await callSupabaseRpc("host_update_deadline", {
+          p_event_code: code,
+          p_host_password: hostPassword,
+          p_deadline_at: deadlineAt
+        });
       },
 
       async hostDeleteParticipant(eventCode, hostPassword, participantId) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("host_delete_participant", {
-            p_event_code: code,
-            p_host_password: hostPassword,
-            p_participant_id: participantId
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev || hostPassword.trim() !== ev.hostPassword) throw new Error("主辦人密碼錯誤");
-        if (ev.status !== "open") throw new Error("抽籤後無法移除名單");
-        ev.participants = ev.participants.filter((p) => p.id !== participantId);
-        saveDemoDb(db);
-        return { ok: true };
+        return await callSupabaseRpc("host_delete_participant", {
+          p_event_code: code,
+          p_host_password: hostPassword,
+          p_participant_id: participantId
+        });
       },
 
       async hostRunDraw(eventCode, hostPassword) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("host_run_draw", {
-            p_event_code: code,
-            p_host_password: hostPassword
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev || hostPassword.trim() !== ev.hostPassword) throw new Error("主辦人密碼錯誤");
-        if (ev.status !== "open") throw new Error("已經完成抽籤囉！");
-        if (ev.participants.length < 3) throw new Error("至少需要 3 位參加者才能進行交換抽籤");
-        assignDerangement(ev.participants);
-        ev.status = "drawn";
-        saveDemoDb(db);
-        return { ok: true, status: "drawn" };
+        return await callSupabaseRpc("host_run_draw", {
+          p_event_code: code,
+          p_host_password: hostPassword
+        });
       },
 
       async hostRevealAll(eventCode, hostPassword) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("host_reveal_all", {
-            p_event_code: code,
-            p_host_password: hostPassword
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev || hostPassword.trim() !== ev.hostPassword) throw new Error("主辦人密碼錯誤");
-        if (ev.status !== "drawn") throw new Error("請先完成抽籤再進行揭曉");
-        ev.status = "revealed";
-        saveDemoDb(db);
-        return { ok: true, status: "revealed" };
+        return await callSupabaseRpc("host_reveal_all", {
+          p_event_code: code,
+          p_host_password: hostPassword
+        });
       },
 
       async getRevealBoard(eventCode, eventPassword) {
         const code = String(eventCode || "").trim().toUpperCase();
-        if (this.isCloud()) {
-          return await callSupabaseRpc("get_reveal_board", {
-            p_event_code: code,
-            p_password: eventPassword
-          });
-        }
-        const db = loadDemoDb();
-        const ev = getDemoEvent(db, code);
-        if (!ev || ev.status !== "revealed") return [];
-        const byId = new Map(ev.participants.map((p) => [p.id, p]));
-        return ev.participants.map((giver) => {
-          const receiver = byId.get(giver.assignedToId);
-          return {
-            giver_nickname: giver.nickname,
-            receiver_nickname: receiver ? receiver.nickname : "?",
-            gift_name: receiver ? receiver.giftName : "",
-            zhuyin_hints: receiver ? receiver.zhuyinHints : [],
-            extra_hint: receiver ? receiver.extraHint : ""
-          };
+        return await callSupabaseRpc("get_reveal_board", {
+          p_event_code: code,
+          p_password: eventPassword
         });
       }
     };
@@ -1515,49 +1139,6 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
-    }
-
-    function renderDemoQuickEvents() {
-      const wrap = $("demoEventsQuickList");
-      if (api.isCloud()) {
-        wrap.innerHTML = "";
-        return;
-      }
-      const db = loadDemoDb();
-      const events = Object.values(db.events || {});
-      wrap.innerHTML = "";
-      if (events.length <= 1) return;
-      events.forEach((ev) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold text-[11px] hover:bg-amber-100 transition";
-        b.textContent = `${ev.title} (${ev.eventCode})`;
-        b.addEventListener("click", () => {
-          $("eventCodeInput").value = ev.eventCode;
-          $("eventPasswordInput").value = ev.eventPassword;
-          $("gateForm").dispatchEvent(new Event("submit", { cancelable: true }));
-        });
-        wrap.appendChild(b);
-      });
-    }
-
-    function updateModeBadge() {
-      const badge = $("modeBadge");
-      const isCloud = api.isCloud();
-      if (isCloud) {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-200";
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-600"></span>雲端多人連線中';
-        $("demoHintBox").classList.add("hidden");
-        $("demoPinHint").classList.add("hidden");
-        $("demoResetWrap").classList.add("hidden");
-      } else {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200";
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>本機試玩模式';
-        $("demoHintBox").classList.remove("hidden");
-        $("demoPinHint").classList.remove("hidden");
-        $("demoResetWrap").classList.remove("hidden");
-        renderDemoQuickEvents();
-      }
     }
 
     function setPortalMode(mode) {
@@ -1723,8 +1304,8 @@
         $("hostStatusBadge").textContent = "開放許願中";
         $("hostStatusBadge").className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
       } else if (state.status === "open" && expired) {
-        $("statusText").textContent = "許願時間已截止，等待主辦人執行抽籤";
-        $("hostStatusBadge").textContent = "許願已截止・待抽籤";
+        $("statusText").textContent = "許願已截止，但報名未滿 3 人無法抽籤，請主辦人延長截止時間";
+        $("hostStatusBadge").textContent = "已截止・未滿 3 人";
         $("hostStatusBadge").className = "px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800";
       } else if (state.status === "drawn") {
         $("statusText").textContent = "已完成抽籤！快去「領取任務」查看注音提示";
@@ -1744,11 +1325,11 @@
         $("wishSuccessCard").classList.add("hidden");
         if (expired) {
           $("wishClosedTitle").textContent = "許願截止時間已到！";
-          $("wishClosedDesc").textContent = `本場許願已於 ${formatDisplayDate(state.deadlineAt)} 截止。請等待主辦人按下抽籤，或請主辦人於後台延長截止時間。`;
+          $("wishClosedDesc").textContent = `本場許願已於 ${formatDisplayDate(state.deadlineAt)} 截止。但報名未滿 3 人無法抽籤，請主辦人於後台延長截止時間。`;
           $("goToResultFromClosedBtn").classList.add("hidden");
         } else {
           $("wishClosedTitle").textContent = "許願已截止並完成抽籤！";
-          $("wishClosedDesc").textContent = "請前往「領取任務」分頁，輸入你的暱稱與個人 4 位數密碼查看你要準備的禮物提示。";
+          $("wishClosedDesc").textContent = "打開當初收到的專屬連結就能看任務卡；或到「領取任務」分頁用暱稱＋4 位數密碼查看。";
           $("goToResultFromClosedBtn").classList.remove("hidden");
         }
       } else if ($("wishSuccessCard").classList.contains("hidden")) {
@@ -1908,13 +1489,6 @@
       $("portalJoinTabBtn").addEventListener("click", () => setPortalMode("join"));
       $("portalCreateTabBtn").addEventListener("click", () => setPortalMode("create"));
 
-      // Quick demo fill
-      $("quickFillDemoBtn").addEventListener("click", () => {
-        $("eventCodeInput").value = "DEMO2026";
-        $("eventPasswordInput").value = "XMAS2026";
-        $("gateForm").dispatchEvent(new Event("submit", { cancelable: true }));
-      });
-
       // Join event form
       $("gateForm").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -1966,7 +1540,6 @@
           $("createdHostPwdText").textContent = hostPassword;
           $("createdEventCard").classList.remove("hidden");
           $("createEventForm").reset();
-          renderDemoQuickEvents();
           fireFestiveConfetti();
           showToast(`已建立新活動「${title}」！`);
         } catch (err) {
@@ -2010,7 +1583,6 @@
         $("heroEventCodePill").classList.add("hidden");
         $("heroTitle").textContent = "聖誕交換禮物抽籤所";
         $("statusText").textContent = "可隨時建立新場次，或輸入活動代碼與密碼加入";
-        renderDemoQuickEvents();
       });
 
       // Tabs
@@ -2135,7 +1707,7 @@ ${state.lastSavedClaimUrl}`;
         try {
           const res = await api.getAssignmentByToken(state.eventCode, raw);
           if (res.status === "open") {
-            showToast(`哈囉 ${res.nickname}！主辦人尚未開始抽籤，抽籤後再回來即可查看`);
+            showToast(`哈囉 ${res.nickname}！還沒抽籤，截止時間一到會自動抽籤，到時再回來查看`);
             return;
           }
           state.lastOpenedTask = res;
@@ -2249,19 +1821,6 @@ ${state.lastSavedClaimUrl}`;
         );
       });
 
-      // Demo reset
-      $("resetDemoBtn").addEventListener("click", () => {
-        openConfirmModal(
-          "重置本機試玩資料？",
-          "將會恢復成預設範例場次（DEMO2026）且狀態回到「開放許願中」。",
-          async () => {
-            saveDemoDb(getDefaultDemoData());
-            $("logoutBtn").click();
-            showToast("已重置本機試玩資料");
-          }
-        );
-      });
-
       // Confirm modal buttons
       $("confirmCancelBtn").addEventListener("click", closeConfirmModal);
       $("confirmOkBtn").addEventListener("click", async () => {
@@ -2269,45 +1828,10 @@ ${state.lastSavedClaimUrl}`;
         closeConfirmModal();
         if (cb) await cb();
       });
-
-      // Cloud setup modal
-      $("openSetupBtn").addEventListener("click", () => {
-        const cfg = getActiveCloudConfig();
-        $("supabaseUrlInput").value = cfg ? cfg.url : "";
-        $("supabaseKeyInput").value = cfg ? cfg.anonKey : "";
-        $("setupModal").classList.remove("hidden");
-      });
-      $("closeSetupModalBtn").addEventListener("click", () => {
-        $("setupModal").classList.add("hidden");
-      });
-      $("switchDemoBtn").addEventListener("click", () => {
-        try { localStorage.removeItem(CLOUD_STORAGE_KEY); } catch (e) {}
-        $("setupModal").classList.add("hidden");
-        updateModeBadge();
-        $("logoutBtn").click();
-        showToast("已切換回本機試玩模式");
-      });
-      $("setupForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const url = $("supabaseUrlInput").value.trim();
-        const anonKey = $("supabaseKeyInput").value.trim();
-        if (!url || !anonKey) {
-          showToast("請同時填寫 Project URL 與 Anon Key，或點「切回試玩模式」");
-          return;
-        }
-        try {
-          localStorage.setItem(CLOUD_STORAGE_KEY, JSON.stringify({ url, anonKey }));
-        } catch (err) {}
-        $("setupModal").classList.add("hidden");
-        updateModeBadge();
-        $("logoutBtn").click();
-        showToast("已套用 Supabase 雲端連線設定！");
-      });
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       if (window.lucide) window.lucide.createIcons();
-      updateModeBadge();
       bindEvents();
       // Auto-prefill event code (?event=XXXX) or auto-open personal claim link (?event=XXXX&claim=YYYY)
       try {
@@ -2336,8 +1860,10 @@ ${state.lastSavedClaimUrl}`;
           body.innerHTML = `
             <div class="text-center py-4 space-y-2">
               <div class="text-3xl">⏳</div>
-              <h3 class="text-lg font-bold text-stone-900">哈囉 ${escapeHtml(res.nickname)}！主辦人還沒開始抽籤喔</h3>
-              <p class="text-sm text-stone-600">你的願望已安全保存。等抽籤完成後，直接重新打開這條專屬連結就能免密碼看到任務卡！</p>
+              <h3 class="text-lg font-bold text-stone-900">哈囉 ${escapeHtml(res.nickname)}！還沒抽籤喔</h3>
+              <p class="text-sm text-stone-600">${res.deadline_passed
+                ? "許願已截止，但報名未滿 3 人無法抽籤，請聯絡主辦人延長截止時間。"
+                : `你的願望已安全保存。${escapeHtml(formatDisplayDate(res.deadline_at))} 許願截止後會自動抽籤，到時重新打開這條連結就能看到任務卡！`}</p>
             </div>
           `;
           return;
