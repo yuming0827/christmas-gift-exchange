@@ -1301,7 +1301,7 @@
         const ev = getDemoEvent(db, code);
         if (!ev) throw new Error("找不到活動");
         if (ev.status === "open") throw new Error("主辦人還沒按下開始抽籤喔！");
-        const me = ev.participants.find((p) => p.nickname === nickname);
+        const me = ev.participants.find((p) => p.nickname.toLowerCase() === nickname.toLowerCase());
         if (!me) throw new Error("找不到這個暱稱");
         if (me.pin !== pin) throw new Error("個人 4 位數密碼錯誤，請再確認一次");
         const target = ev.participants.find((p) => p.id === me.assignedToId);

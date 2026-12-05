@@ -225,7 +225,7 @@ begin
   end if;
 
   select * into v_me from public.xmas_participants
-  where event_id = v_event.id and nickname = trim(p_nickname);
+  where event_id = v_event.id and lower(nickname) = lower(trim(p_nickname));
   if v_me is null then
     raise exception '找不到這個暱稱';
   end if;
