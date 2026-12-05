@@ -164,7 +164,7 @@ create or replace function public.submit_wish(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_event record;
