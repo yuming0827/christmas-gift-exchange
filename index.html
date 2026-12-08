@@ -147,6 +147,35 @@
 
     <!-- SCREEN 1: Reusable Multi-Event Portal (Join Existing OR Create New) -->
     <section id="gateScreen" class="card-surface rounded-3xl p-5 sm:p-7 animate-pop space-y-5">
+      <!-- Intro for first-time visitors (hidden when opened from an invite link) -->
+      <div id="introBlock" class="space-y-4">
+        <div class="text-center space-y-2">
+          <h2 class="text-xl font-black text-stone-900">猜猜他想要什麼？</h2>
+          <p class="text-sm text-stone-600 leading-relaxed">每個人許一個想要的禮物，系統只把每個字的<b class="text-red-700">注音第一個符號</b>匿名告訴抽到你的人。</p>
+          <div class="flex items-center justify-center gap-2 text-sm text-stone-700">
+            <span class="font-bold">保溫杯</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-stone-400"></i>
+            <span class="inline-flex gap-1">
+              <span class="w-7 h-7 rounded-md border-2 border-red-600 text-red-800 font-black flex items-center justify-center">ㄅ</span>
+              <span class="w-7 h-7 rounded-md border-2 border-red-600 text-red-800 font-black flex items-center justify-center">ㄨ</span>
+              <span class="w-7 h-7 rounded-md border-2 border-red-600 text-red-800 font-black flex items-center justify-center">ㄅ</span>
+            </span>
+          </div>
+        </div>
+        <ol class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+          <li class="flex gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-100"><span class="shrink-0 w-6 h-6 rounded-full bg-stone-800 text-white text-xs font-bold flex items-center justify-center">1</span><span><b>主辦人開一場</b><br><span class="text-stone-600">設定截止時間和群組密碼，拿到活動連結。</span></span></li>
+          <li class="flex gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-100"><span class="shrink-0 w-6 h-6 rounded-full bg-stone-800 text-white text-xs font-bold flex items-center justify-center">2</span><span><b>丟到群組讓大家許願</b><br><span class="text-stone-600">朋友點連結，填暱稱和想要的禮物。</span></span></li>
+          <li class="flex gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-100"><span class="shrink-0 w-6 h-6 rounded-full bg-stone-800 text-white text-xs font-bold flex items-center justify-center">3</span><span><b>截止自動抽籤</b><br><span class="text-stone-600">不會抽到自己，每人拿到一張注音提示卡去買禮物。</span></span></li>
+          <li class="flex gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-100"><span class="shrink-0 w-6 h-6 rounded-full bg-stone-800 text-white text-xs font-bold flex items-center justify-center">4</span><span><b>交換當天揭曉</b><br><span class="text-stone-600">誰送誰、每個人許了什麼，一次公開。</span></span></li>
+        </ol>
+        <p class="text-xs text-stone-500 text-center">免註冊、免費。3 人以上就能玩，主辦人也看不到大家的願望，可以一起參加。</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="introCreateBtn" type="button" class="py-3 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4"></i><span>我要開一場</span></button>
+          <button id="introJoinBtn" type="button" class="py-3 px-3 rounded-xl bg-white border border-stone-300 hover:border-red-600 text-stone-800 font-bold text-sm transition flex items-center justify-center gap-1.5"><i data-lucide="key-round" class="w-4 h-4"></i><span>我收到邀請了</span></button>
+        </div>
+        <div class="border-t border-dashed border-stone-200"></div>
+      </div>
+
       <!-- Portal Switcher -->
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-stone-100">
         <button id="portalJoinTabBtn" type="button" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-white text-red-700 shadow-sm transition flex items-center justify-center gap-1.5">
@@ -173,7 +202,7 @@
               id="eventCodeInput"
               type="text"
               autocomplete="off"
-              placeholder="例如：DEMO2026（點專屬連結會自動帶入）"
+              placeholder="例如：XMAS-AB12（點群組連結會自動帶入）"
               class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-stone-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-600 text-sm uppercase tracking-wider font-semibold transition"
               required
             />
@@ -1530,6 +1559,15 @@
       // Portal tabs
       $("portalJoinTabBtn").addEventListener("click", () => setPortalMode("join"));
       $("portalCreateTabBtn").addEventListener("click", () => setPortalMode("create"));
+      $("introCreateBtn").addEventListener("click", () => {
+        setPortalMode("create");
+        $("portalCreateView").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      $("introJoinBtn").addEventListener("click", () => {
+        setPortalMode("join");
+        $("portalJoinView").scrollIntoView({ behavior: "smooth", block: "start" });
+        $("eventCodeInput").focus({ preventScroll: true });
+      });
 
       // Join event form
       $("gateForm").addEventListener("submit", async (e) => {
@@ -1897,6 +1935,7 @@ ${state.lastSavedClaimUrl}`;
         const urlCode = params.get("event");
         const urlClaim = params.get("claim");
         if (urlCode) {
+          $("introBlock").classList.add("hidden");
           $("eventCodeInput").value = urlCode.trim().toUpperCase();
         }
         const urlHost = params.get("host");
