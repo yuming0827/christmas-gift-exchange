@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="免費線上聖誕交換禮物抽籤：許願後系統只把禮物的注音首字匿名交給抽到你的人，截止自動抽籤，免註冊、手機就能玩。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://xmas-gift-tw.pages.dev/" />
+  <meta property="og:title" content="聖誕注音交換禮物｜神祕提示抽籤所" />
+  <meta property="og:description" content="許一個願望，對方只會拿到注音提示！免註冊、截止自動抽籤，開一場分享給朋友吧 🎄" />
+  <meta property="og:image" content="https://xmas-gift-tw.pages.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta name="twitter:card" content="summary_large_image" />
   <title>聖誕注音交換禮物｜神祕提示抽籤所</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -272,6 +283,11 @@
             <div>活動代碼：<strong id="createdCodeText" class="text-red-700 tracking-wider"></strong></div>
             <div>許願截止：<strong id="createdDeadlineText" class="text-stone-900"></strong></div>
             <div>群組密碼：<strong id="createdPwdText" class="text-stone-900"></strong>　｜　主辦密碼：<strong id="createdHostPwdText" class="text-stone-900"></strong></div>
+          </div>
+          <div class="rounded-xl bg-white border border-amber-300 p-3 space-y-2">
+            <div class="text-xs font-bold text-amber-900">🔑 主辦人專屬管理連結（只給自己，不要貼到群組）</div>
+            <p class="text-[11px] text-stone-600">點這條連結就能直接進主辦後台，忘記主辦人密碼也不怕。建議立刻存到 LINE Keep 或備忘錄。</p>
+            <button id="copyCreatedHostLinkBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">複製主辦人管理連結</button>
           </div>
           <div class="flex items-center gap-2">
             <button id="copyCreatedInviteBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
@@ -673,6 +689,10 @@
               <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
               <span>複製群組邀請訊息（含專屬連結、代碼、密碼與截止日）</span>
             </button>
+            <button id="copyHostLinkBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-semibold text-xs transition flex items-center justify-center gap-1.5">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+              <span>複製主辦人管理連結（只給自己，忘記密碼時用）</span>
+            </button>
           </div>
 
           <!-- Zero-Spoiler Participant Management -->
@@ -686,6 +706,13 @@
         </div>
       </section>
     </main>
+
+    <footer class="mt-8 text-center text-[11px] leading-relaxed text-stone-500 space-y-1">
+      <p>免註冊。本站只保存你填的暱稱、願望、提示與自己設的密碼，不要求電話、Email 或位置。</p>
+      <p>資料存放在海外的 Supabase 雲端資料庫，密碼未加密，站長技術上看得到資料庫內容。請勿使用你在其他網站用的密碼。</p>
+      <p>網頁由 GitHub Pages 提供，字型與程式庫來自 Google Fonts 及公開 CDN，這些服務會依其政策記錄連線紀錄。</p>
+      <p>每場活動在許願截止 60 天後自動刪除。想提前刪除自己的資料，請私訊 Threads @pharos.echo。</p>
+    </footer>
   </div>
 
   <!-- MODAL: Polyphone / Zhuyin Symbol Picker -->
@@ -795,24 +822,22 @@
       return !isNaN(t) && Date.now() > t;
     }
 
+    function buildEventUrl(params) {
+      const u = new URL(window.location.origin + window.location.pathname);
+      Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+      return u.toString();
+    }
+
     function buildShareUrl(eventCode) {
-      if (window.location.href.startsWith("http")) {
-        const u = new URL(window.location.href);
-        u.searchParams.delete("claim");
-        u.searchParams.set("event", eventCode);
-        return u.toString();
-      }
-      return `（部署後的網址）?event=${eventCode}`;
+      return buildEventUrl({ event: eventCode });
     }
 
     function buildPersonalClaimUrl(eventCode, claimToken) {
-      if (window.location.href.startsWith("http")) {
-        const u = new URL(window.location.href);
-        u.searchParams.set("event", eventCode);
-        u.searchParams.set("claim", claimToken);
-        return u.toString();
-      }
-      return `（部署後的網址）?event=${eventCode}&claim=${claimToken}`;
+      return buildEventUrl({ event: eventCode, claim: claimToken });
+    }
+
+    function buildHostManageUrl(eventCode, hostToken) {
+      return buildEventUrl({ event: eventCode, host: hostToken });
     }
 
     function extractClaimToken(input) {
@@ -933,8 +958,11 @@
         data = text;
       }
       if (!res.ok) {
-        const msg = (data && (data.message || data.error_description || data.hint)) || "雲端連線失敗，請檢查設定或密碼";
+        const msg = (data && (data.message || data.error_description || data.hint)) || "連線失敗，請稍後再試";
         throw new Error(msg);
+      }
+      if (data && !Array.isArray(data) && typeof data === "object" && data.error) {
+        throw new Error(data.error);
       }
       return data;
     }
@@ -995,6 +1023,20 @@
           p_password: eventPassword,
           p_nickname: nickname,
           p_pin: pin
+        });
+      },
+
+      async hostGetManageToken(eventCode, hostPassword) {
+        return await callSupabaseRpc("host_get_manage_token", {
+          p_event_code: String(eventCode || "").trim().toUpperCase(),
+          p_host_password: hostPassword
+        });
+      },
+
+      async hostLoginByToken(eventCode, hostToken) {
+        return await callSupabaseRpc("host_login_by_token", {
+          p_event_code: String(eventCode || "").trim().toUpperCase(),
+          p_host_token: hostToken
         });
       },
 
@@ -1527,6 +1569,7 @@
             hostPassword
           });
           state.lastCreatedEvent = {
+            hostToken: created.host_token,
             eventCode: created.event_code,
             title,
             deadlineAt: deadlineIso,
@@ -1550,6 +1593,12 @@
       $("copyCreatedInviteBtn").addEventListener("click", () => {
         if (!state.lastCreatedEvent) return;
         copyText(buildInviteMessage(state.lastCreatedEvent), "已複製新活動的群組邀請文案！");
+      });
+
+      $("copyCreatedHostLinkBtn").addEventListener("click", () => {
+        const ev = state.lastCreatedEvent;
+        if (!ev || !ev.hostToken) return;
+        copyText(buildHostManageUrl(ev.eventCode, ev.hostToken), "已複製主辦人管理連結，請自己保存，不要分享！");
       });
 
       $("enterCreatedEventBtn").addEventListener("click", async () => {
@@ -1750,6 +1799,15 @@ ${state.lastSavedClaimUrl}`;
         }
       });
 
+      $("copyHostLinkBtn").addEventListener("click", async () => {
+        try {
+          const res = await api.hostGetManageToken(state.eventCode, state.hostPassword);
+          copyText(buildHostManageUrl(state.eventCode, res.host_token), "已複製主辦人管理連結，請自己保存，不要分享！");
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
       // Host update deadline
       $("saveDeadlineBtn").addEventListener("click", async () => {
         const val = $("hostDeadlineInput").value;
@@ -1841,11 +1899,31 @@ ${state.lastSavedClaimUrl}`;
         if (urlCode) {
           $("eventCodeInput").value = urlCode.trim().toUpperCase();
         }
+        const urlHost = params.get("host");
         if (urlCode && urlClaim) {
           openDirectPersonalClaim(urlCode.trim().toUpperCase(), urlClaim.trim());
+        } else if (urlCode && urlHost) {
+          openHostManageLink(urlCode.trim().toUpperCase(), urlHost.trim());
         }
       } catch (e) {}
     });
+    async function openHostManageLink(eventCode, hostToken) {
+      try {
+        const res = await api.hostLoginByToken(eventCode, hostToken);
+        history.replaceState(null, "", buildShareUrl(res.event_code));
+        await enterEvent(res.event_code, res.event_password);
+        state.hostUnlocked = true;
+        state.hostPassword = res.host_password;
+        $("hostLockCard").classList.add("hidden");
+        $("hostDashboard").classList.remove("hidden");
+        setActiveTab("host");
+        await refreshEventData();
+        showToast("已用管理連結進入主辦後台");
+      } catch (err) {
+        showToast(err.message || "主辦人管理連結無效");
+      }
+    }
+
     async function openDirectPersonalClaim(eventCode, claimToken) {
       $("gateScreen").classList.add("hidden");
       $("directClaimScreen").classList.remove("hidden");
