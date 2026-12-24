@@ -638,7 +638,9 @@
               <p class="text-xs text-stone-500 mt-0.5">來看看大家原本許了什麼願，跟實際送出的差了多少！</p>
             </div>
           </div>
-          <div id="revealWallList" class="space-y-3"></div>
+          <button id="startRevealShowBtn" type="button" class="w-full py-3.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm transition">🎁 開始逐組揭曉（適合接大螢幕）</button>
+          <button id="toggleRevealListBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white border border-stone-300 text-stone-700 hover:bg-stone-50 text-xs font-bold transition">直接看全部答案（會暴雷）</button>
+          <div id="revealWallList" class="hidden space-y-3"></div>
         </div>
       </section>
 
@@ -745,6 +747,19 @@
       <p>網頁由 GitHub Pages 提供，字型與程式庫來自 Google Fonts 及公開 CDN，這些服務會依其政策記錄連線紀錄。</p>
       <p>每場活動在許願截止 60 天後自動刪除。想提前刪除自己的資料，請私訊 Threads @pharos.echo。</p>
     </footer>
+  </div>
+
+  <!-- FULLSCREEN: 逐組揭曉 -->
+  <div id="revealShow" class="hidden fixed inset-0 z-50 bg-[#FDF8F2] flex flex-col p-5 sm:p-8 overflow-y-auto" role="dialog" aria-modal="true" aria-label="逐組揭曉">
+    <div class="flex items-center justify-between gap-3 text-stone-600">
+      <span id="revealShowProgress" class="text-base sm:text-xl font-bold"></span>
+      <button id="revealShowCloseBtn" type="button" class="py-2 px-4 rounded-xl bg-white border border-stone-300 text-sm font-bold hover:bg-stone-50">關閉</button>
+    </div>
+    <div id="revealShowBody" class="flex-1 flex flex-col items-center justify-center text-center gap-5 sm:gap-8 py-6" aria-live="polite"></div>
+    <div class="flex items-center justify-center gap-3">
+      <button id="revealShowPrevBtn" type="button" class="py-3.5 px-6 rounded-2xl bg-white border border-stone-300 text-stone-700 disabled:opacity-40 text-base font-bold">上一步</button>
+      <button id="revealShowNextBtn" type="button" class="py-3.5 px-8 rounded-2xl bg-red-700 hover:bg-red-800 disabled:opacity-60 text-white text-base sm:text-xl font-black"></button>
+    </div>
   </div>
 
   <!-- MODAL: Polyphone / Zhuyin Symbol Picker -->
@@ -1522,6 +1537,7 @@
           return;
         }
         $("revealWallSection").classList.remove("hidden");
+        state.revealRows = rows;
         const list = $("revealWallList");
         list.innerHTML = "";
         rows.forEach((r) => {
@@ -1547,6 +1563,148 @@
       } catch (err) {
         showToast(err.message);
       }
+    }
+
+    // 逐組揭曉：每組三步（提示 → 收禮人 → 禮物答案），全部公布完再多一步結尾
+    const REVEAL_STEPS = 3;
+    const revealShowKey = () => `xmas_reveal_${state.eventCode}`;
+
+    // 隨機順序與進度存在這台裝置，關掉或重新整理後可以接著玩
+    function loadRevealProgress(rows) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(revealShowKey()));
+        const byGiver = new Map(rows.map((r) => [r.giver_nickname, r]));
+        const ordered = saved.order.map((name) => byGiver.get(name));
+        if (new Set(ordered).size === rows.length && ordered.every(Boolean) && saved.step >= 0 && saved.step <= rows.length * REVEAL_STEPS) {
+          return { rows: ordered, step: saved.step };
+        }
+      } catch (e) {}
+      const shuffled = rows.slice();
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return { rows: shuffled, step: 0 };
+    }
+
+    function saveRevealProgress() {
+      try {
+        localStorage.setItem(revealShowKey(), JSON.stringify({
+          order: state.revealShowRows.map((r) => r.giver_nickname),
+          step: state.revealStep
+        }));
+      } catch (e) {}
+    }
+
+    // 總表的一列：大螢幕一人一行；手機上排成緊湊的兩三行
+    function renderSummaryRow(r) {
+      const cell = (html, cls) => `<td class="inline-block sm:table-cell mr-2 sm:px-4 sm:py-2 align-middle ${cls}">${html}</td>`;
+      return `<tr class="block sm:table-row px-4 py-2 border-t border-amber-100">
+        ${cell(escapeHtml(r.receiver_nickname), "font-black text-red-700")}
+        ${cell(escapeHtml(r.gift_name), "font-black text-emerald-800")}
+        ${cell((r.zhuyin_hints || []).map(escapeHtml).join(" "), "font-bold text-stone-900")}
+        ${cell(escapeHtml(r.extra_hint || "（無額外提示）"), "text-stone-600")}
+        ${cell(`<span class="sm:hidden font-normal text-stone-500">抽到的人：</span>${escapeHtml(r.giver_nickname)}`, "font-bold text-stone-900")}
+      </tr>`;
+    }
+
+    function renderRevealShow() {
+      const rows = state.revealShowRows;
+      const step = state.revealStep;
+      $("revealShowPrevBtn").disabled = step === 0;
+      $("revealShowNextBtn").disabled = false;
+      if (step >= rows.length * REVEAL_STEPS) {
+        $("revealShowProgress").textContent = `全部 ${rows.length} 組揭曉完成`;
+        $("revealShowNextBtn").textContent = "結束";
+        $("revealShowBody").innerHTML = `
+          <div class="text-3xl sm:text-5xl font-black text-red-700">🎄 聖誕快樂！</div>
+          <table class="block sm:table w-full sm:w-auto max-w-full text-left text-sm sm:text-xl break-words bg-white rounded-2xl border border-amber-200 overflow-hidden">
+            <thead class="hidden sm:table-header-group bg-red-700 text-white">
+              <tr>${["許願的人", "許願的禮物", "注音提示", "額外提示", "誰抽到"].map((t) => `<th class="px-4 py-2 font-bold whitespace-nowrap">${t}</th>`).join("")}</tr>
+            </thead>
+            <tbody class="block sm:table-row-group">${rows.map(renderSummaryRow).join("")}</tbody>
+          </table>`;
+        return;
+      }
+      const index = Math.floor(step / REVEAL_STEPS);
+      const phase = step % REVEAL_STEPS;
+      const r = rows[index];
+      const hints = (r.zhuyin_hints || [])
+        .map((s) => `<span class="inline-flex items-center justify-center min-w-[3.5rem] h-14 sm:min-w-[6rem] sm:h-24 px-2 rounded-2xl bg-white border-2 border-red-200 text-red-800 text-3xl sm:text-6xl font-black">${escapeHtml(s)}</span>`)
+        .join("");
+      const receiver = `<div class="text-2xl sm:text-4xl font-bold text-stone-800">這份禮物要送給 <span class="block mt-2 text-5xl sm:text-7xl font-black text-red-700 break-words">${escapeHtml(r.receiver_nickname)}</span></div>`;
+      const bottom = [
+        `<div class="text-2xl sm:text-5xl font-black text-amber-700">大家猜猜看，是什麼禮物？</div>`,
+        `<div class="animate-pop space-y-4 sm:space-y-6">${receiver}<div class="text-xl sm:text-4xl font-black text-amber-700">請上台拆開禮物！</div></div>`,
+        `<div class="space-y-4 sm:space-y-6">${receiver}<div class="animate-pop text-2xl sm:text-4xl font-bold text-stone-800">許的願望是 <span class="block mt-2 text-5xl sm:text-8xl font-black text-emerald-800 break-words">${escapeHtml(r.gift_name)}</span></div></div>`
+      ][phase];
+      $("revealShowProgress").textContent = `第 ${index + 1} 組，共 ${rows.length} 組`;
+      $("revealShowNextBtn").textContent = ["公布收禮的人", "公布禮物答案", index === rows.length - 1 ? "看總表" : "抽下一組"][phase];
+      $("revealShowBody").innerHTML = `
+        <div class="text-2xl sm:text-4xl font-bold text-stone-800">請 <span class="text-emerald-800 font-black">${escapeHtml(r.giver_nickname)}</span> 帶著禮物上台</div>
+        <div class="flex flex-wrap justify-center gap-2 sm:gap-4">${hints}</div>
+        <div class="text-lg sm:text-3xl text-stone-600 break-words max-w-4xl">額外提示：${escapeHtml(r.extra_hint || "（無額外提示）")}</div>
+        ${bottom}`;
+    }
+
+    // 抽籤動畫：快速跳過還沒送出的人，最後停在抽中的那一位
+    function rollNextGroup() {
+      const index = state.revealStep / REVEAL_STEPS;
+      const names = state.revealShowRows.slice(index).map((r) => r.giver_nickname);
+      if (names.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return renderRevealShow();
+      $("revealShowProgress").textContent = `第 ${index + 1} 組，共 ${state.revealShowRows.length} 組`;
+      $("revealShowPrevBtn").disabled = true;
+      $("revealShowNextBtn").disabled = true;
+      $("revealShowNextBtn").textContent = "抽籤中…";
+      $("revealShowBody").innerHTML = `
+        <div class="text-2xl sm:text-4xl font-bold text-stone-800">抽出下一份禮物</div>
+        <div id="revealRollName" class="text-5xl sm:text-8xl font-black text-emerald-800 break-words" aria-hidden="true"></div>`;
+      let tick = 0;
+      const show = () => { $("revealRollName").textContent = names[tick++ % names.length]; };
+      show();
+      state.revealRollTimer = setInterval(() => {
+        if (tick < 20) return show();
+        stopRevealRoll();
+        renderRevealShow();
+        $("revealShowNextBtn").focus();
+      }, 90);
+    }
+
+    function stopRevealRoll() {
+      clearInterval(state.revealRollTimer);
+      state.revealRollTimer = null;
+    }
+
+    function openRevealShow() {
+      if (!state.revealRows || state.revealRows.length === 0) return;
+      const progress = loadRevealProgress(state.revealRows);
+      state.revealShowRows = progress.rows;
+      state.revealStep = progress.step;
+      saveRevealProgress();
+      $("revealShow").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      if (state.revealStep === 0) rollNextGroup();
+      else renderRevealShow();
+      $("revealShowNextBtn").focus();
+    }
+
+    function closeRevealShow() {
+      stopRevealRoll();
+      $("revealShow").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function moveRevealShow(delta) {
+      if (state.revealRollTimer) return;
+      const end = state.revealShowRows.length * REVEAL_STEPS;
+      const next = state.revealStep + delta;
+      if (next < 0) return;
+      if (next > end) return closeRevealShow();
+      state.revealStep = next;
+      saveRevealProgress();
+      if (delta > 0 && next < end && next % REVEAL_STEPS === 0) return rollNextGroup();
+      renderRevealShow();
+      if (delta > 0 && (next === end || next % REVEAL_STEPS === REVEAL_STEPS - 1)) fireFestiveConfetti();
     }
 
     async function enterEvent(eventCode, password) {
@@ -1916,19 +2074,35 @@ ${state.lastSavedClaimUrl}`;
       $("revealAllBtn").addEventListener("click", () => {
         openConfirmModal(
           "確定要揭曉所有人的願望嗎？",
-          "這個動作適合在聖誕交換禮物現場拆完禮物後按下！解鎖後所有人都能看到完整配對與原本許願的禮物。",
+          "請等大家到齊、禮物都收好再按，按下後無法收回。你的畫面會開始逐組揭曉；其他人重新進入活動後，也能看到完整配對與願望。",
           async () => {
             try {
               await api.hostRevealAll(state.eventCode, state.hostPassword);
               fireFestiveConfetti();
               await refreshEventData();
               setActiveTab("result");
-              showToast("已解鎖聖誕派對大揭曉牆！");
+              await loadRevealWall();
+              openRevealShow();
             } catch (err) {
               showToast(err.message);
             }
           }
         );
+      });
+
+      $("startRevealShowBtn").addEventListener("click", openRevealShow);
+      $("toggleRevealListBtn").addEventListener("click", () => {
+        const hidden = $("revealWallList").classList.toggle("hidden");
+        $("toggleRevealListBtn").textContent = hidden ? "直接看全部答案（會暴雷）" : "收起全部答案";
+      });
+      $("revealShowCloseBtn").addEventListener("click", closeRevealShow);
+      $("revealShowPrevBtn").addEventListener("click", () => moveRevealShow(-1));
+      $("revealShowNextBtn").addEventListener("click", () => moveRevealShow(1));
+      document.addEventListener("keydown", (e) => {
+        if ($("revealShow").classList.contains("hidden") || e.repeat) return;
+        if (e.key === "ArrowRight") moveRevealShow(1);
+        else if (e.key === "ArrowLeft") moveRevealShow(-1);
+        else if (e.key === "Escape") closeRevealShow();
       });
 
       // Copy group invite text
