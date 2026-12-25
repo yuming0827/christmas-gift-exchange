@@ -651,8 +651,6 @@
             </div>
           </div>
           <button id="startRevealShowBtn" type="button" class="w-full py-3.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm transition">🎁 開始逐組揭曉（適合接大螢幕）</button>
-          <button id="toggleRevealListBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white border border-stone-300 text-stone-700 hover:bg-stone-50 text-xs font-bold transition">直接看全部答案（會暴雷）</button>
-          <div id="revealWallList" class="hidden space-y-3"></div>
         </div>
       </section>
 
@@ -1550,28 +1548,6 @@
         }
         $("revealWallSection").classList.remove("hidden");
         state.revealRows = rows;
-        const list = $("revealWallList");
-        list.innerHTML = "";
-        rows.forEach((r) => {
-          const card = document.createElement("div");
-          card.className = "rounded-2xl bg-[#FFFDF9] border border-amber-200 p-4 space-y-2";
-          const hints = (r.zhuyin_hints || [])
-            .map((s) => `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm font-black">${escapeHtml(s)}</span>`)
-            .join("");
-          card.innerHTML = `
-            <div class="flex items-center justify-between gap-2 text-sm">
-              <div class="font-bold text-stone-900">
-                <span class="text-emerald-800">${escapeHtml(r.giver_nickname)}</span>
-                <span class="mx-1.5 text-stone-400">送給</span>
-                <span class="text-red-700">${escapeHtml(r.receiver_nickname)}</span>
-              </div>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-red-700 text-white">${escapeHtml(r.gift_name)}</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">${hints}</div>
-            <div class="text-xs text-stone-600">額外提示：${escapeHtml(r.extra_hint)}</div>
-          `;
-          list.appendChild(card);
-        });
       } catch (err) {
         showToast(err.message);
       }
@@ -1689,33 +1665,38 @@
           b.x += b.vx * dt;
           b.y += b.vy * dt;
         });
-        balloons.forEach((a, i) => balloons.slice(i + 1).forEach((b) => {
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          const overlap = a.r + b.r - dist;
-          if (overlap <= 0) return;
-          const nx = dx / dist;
-          const ny = dy / dist;
-          const ma = a.r * a.r;
-          const mb = b.r * b.r;
-          const shareA = mb / (ma + mb);
-          a.x -= nx * overlap * shareA;
-          a.y -= ny * overlap * shareA;
-          b.x += nx * overlap * (1 - shareA);
-          b.y += ny * overlap * (1 - shareA);
-          const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-          if (closing <= 0) return;
-          a.vx -= 2 * closing * shareA * nx;
-          a.vy -= 2 * closing * shareA * ny;
-          b.vx += 2 * closing * (1 - shareA) * nx;
-          b.vy += 2 * closing * (1 - shareA) * ny;
-        }));
+        // 一格內重複推開幾次，避免小氣球被大氣球和邊緣夾住時重疊
+        for (let pass = 0; pass < 6; pass++) {
+          balloons.forEach((a, i) => balloons.slice(i + 1).forEach((b) => {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const overlap = a.r + b.r - dist;
+            if (overlap <= 0) return;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const ma = a.r * a.r;
+            const mb = b.r * b.r;
+            const shareA = mb / (ma + mb);
+            a.x -= nx * overlap * shareA;
+            a.y -= ny * overlap * shareA;
+            b.x += nx * overlap * (1 - shareA);
+            b.y += ny * overlap * (1 - shareA);
+            const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+            if (closing <= 0) return;
+            a.vx -= 2 * closing * shareA * nx;
+            a.vy -= 2 * closing * shareA * ny;
+            b.vx += 2 * closing * (1 - shareA) * nx;
+            b.vy += 2 * closing * (1 - shareA) * ny;
+          }));
+          balloons.forEach((b) => {
+            if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); }
+            if (b.x > width - b.r) { b.x = width - b.r; b.vx = -Math.abs(b.vx); }
+            if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); }
+            if (b.y > height - b.r) { b.y = height - b.r; b.vy = -Math.abs(b.vy); }
+          });
+        }
         balloons.forEach((b) => {
-          if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); }
-          if (b.x > width - b.r) { b.x = width - b.r; b.vx = -Math.abs(b.vx); }
-          if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); }
-          if (b.y > height - b.r) { b.y = height - b.r; b.vy = -Math.abs(b.vy); }
           b.tilt += (Math.max(-7, Math.min(7, (b.vx / cruise) * 5)) - b.tilt) * Math.min(1, dt * 2);
         });
       };
@@ -2223,10 +2204,6 @@ ${state.lastSavedClaimUrl}`;
       });
 
       $("startRevealShowBtn").addEventListener("click", openRevealShow);
-      $("toggleRevealListBtn").addEventListener("click", () => {
-        const hidden = $("revealWallList").classList.toggle("hidden");
-        $("toggleRevealListBtn").textContent = hidden ? "直接看全部答案（會暴雷）" : "收起全部答案";
-      });
       $("revealShowCloseBtn").addEventListener("click", closeRevealShow);
       $("revealShowPrevBtn").addEventListener("click", () => moveRevealShow(-1));
       $("revealShowNextBtn").addEventListener("click", () => moveRevealShow(1));
