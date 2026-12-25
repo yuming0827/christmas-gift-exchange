@@ -87,6 +87,18 @@
         #FDF8F2 40px
       );
     }
+
+    /* 揭曉前的提示氣球：尺寸都用 em，字級由 fitBalloons 調整，位置由 startBalloons 逐格更新 */
+    /* 場地不能用 Tailwind class：它的樣式在插入畫面後才產生，第一次會量到 0 */
+    #balloonField { position: relative; flex: 1 1 0%; align-self: stretch; }
+    .balloon {
+      position: absolute; top: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4em;
+      box-sizing: border-box; color: #fff; overflow-wrap: anywhere; will-change: transform;
+      border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%;
+      box-shadow: inset -.6em -.8em 1.6em rgba(0, 0, 0, .22), 0 .5em 1.2em rgba(0, 0, 0, .14);
+    }
+    .balloon::before { content: ""; position: absolute; top: 9%; left: 20%; width: 13%; height: 6%; border-radius: 50%; background: rgba(255, 255, 255, .4); transform: rotate(-32deg); }
+    .balloon::after { content: ""; position: absolute; top: 99%; left: 50%; margin-left: -.5em; border: .5em solid transparent; border-top: 0; border-bottom: .8em solid var(--balloon); }
   </style>
 </head>
 <body class="antialiased selection:bg-red-100 selection:text-red-900">
@@ -1565,7 +1577,7 @@
       }
     }
 
-    // 逐組揭曉：每組三步（提示 → 收禮人 → 禮物答案），全部公布完再多一步結尾
+    // 逐組揭曉：先看提示氣球（step 為 -1），再每組三步（提示 → 收禮人 → 禮物答案），全部公布完再多一步結尾
     const REVEAL_STEPS = 3;
     const revealShowKey = () => `xmas_reveal_${state.eventCode}`;
 
@@ -1575,7 +1587,7 @@
         const saved = JSON.parse(localStorage.getItem(revealShowKey()));
         const byGiver = new Map(rows.map((r) => [r.giver_nickname, r]));
         const ordered = saved.order.map((name) => byGiver.get(name));
-        if (new Set(ordered).size === rows.length && ordered.every(Boolean) && saved.step >= 0 && saved.step <= rows.length * REVEAL_STEPS) {
+        if (new Set(ordered).size === rows.length && ordered.every(Boolean) && saved.step >= -1 && saved.step <= rows.length * REVEAL_STEPS) {
           return { rows: ordered, step: saved.step };
         }
       } catch (e) {}
@@ -1584,7 +1596,7 @@
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
-      return { rows: shuffled, step: 0 };
+      return { rows: shuffled, step: -1 };
     }
 
     function saveRevealProgress() {
@@ -1608,11 +1620,132 @@
       </tr>`;
     }
 
+    // 抽籤前的提示氣球：只放提示、不放名字；依提示排序，避免透露抽籤順序
+    function renderHintBalloons() {
+      const colors = ["#b91c1c", "#065f46", "#b45309", "#1e40af", "#9d174d", "#5b21b6"];
+      const key = (r) => (r.zhuyin_hints || []).join("") + r.extra_hint;
+      const rows = state.revealShowRows.slice().sort((a, b) => key(a).localeCompare(key(b)));
+      $("revealShowProgress").textContent = `共 ${rows.length} 份禮物`;
+      $("revealShowNextBtn").textContent = "開始抽籤";
+      $("revealShowBody").innerHTML = `
+        <div class="text-2xl sm:text-5xl font-black text-red-700">猜猜看，今天有哪些禮物？</div>
+        <div id="balloonField">${rows.map((r, i) => {
+          const symbols = r.zhuyin_hints || [];
+          const extra = r.extra_hint || "（無額外提示）";
+          // 依字數估算文字面積，換成橢圓氣球的寬度與留白（em）
+          const extraSize = extra.length > 40 ? 0.75 : 1;
+          const inner = Math.max(6.5, Math.min(symbols.length, 4) * 2.5, Math.sqrt((symbols.length * 6 + extra.length * 1.5 * extraSize ** 2) * 1.2));
+          const width = inner * 1.4;
+          return `<div class="balloon" data-width="${width}" style="--balloon: ${colors[i % colors.length]}; background: var(--balloon); width: ${width}em; min-height: ${width * 1.08}em; padding: ${inner * 0.2}em">
+            <div class="font-black" style="font-size: 2em; line-height: 1.2">${symbols.map(escapeHtml).join(" ")}</div>
+            <div class="font-bold" style="font-size: ${extraSize}em; line-height: 1.4">${escapeHtml(extra)}</div>
+          </div>`;
+        }).join("")}</div>`;
+      startBalloons();
+    }
+
+    // 讓氣球總面積約占畫面 45%，留空間移動；放不下時停在最小字級、把場地加高改用捲動
+    function fitBalloons() {
+      const field = $("balloonField");
+      if (!field || !field.clientWidth) return;
+      field.style.minHeight = "";
+      const widths = state.balloons.map((b) => Number(b.el.dataset.width));
+      const area = widths.reduce((sum, w) => sum + w * w * 0.85, 0) / 0.45;
+      const widest = Math.max(...widths) * 1.1;
+      const ideal = Math.sqrt((field.clientWidth * field.clientHeight) / area);
+      const size = Math.min(Math.max(14, Math.min(ideal, 40)), field.clientWidth / widest);
+      field.style.fontSize = `${size}px`;
+      if (size > ideal) field.style.minHeight = `${(area * size * size) / field.clientWidth}px`;
+      state.balloons.forEach((b) => {
+        b.w = b.el.offsetWidth;
+        b.h = b.el.offsetHeight;
+        b.r = Math.max(b.w, b.h) / 2;
+      });
+    }
+
+    // 提示氣球：在場地內飄移，互相碰撞、碰到邊緣會彈開
+    function startBalloons() {
+      const field = $("balloonField");
+      const balloons = state.balloons = [...field.children].map((el) => ({ el, tilt: 0 }));
+      fitBalloons();
+      balloons.forEach((b) => {
+        const angle = Math.random() * Math.PI * 2;
+        b.x = Math.random() * field.clientWidth;
+        b.y = Math.random() * field.clientHeight;
+        b.vx = Math.cos(angle);
+        b.vy = Math.sin(angle);
+      });
+
+      const step = (dt) => {
+        const width = field.clientWidth;
+        const height = field.clientHeight;
+        const cruise = Math.max(35, Math.min(width, height) * 0.09);
+        balloons.forEach((b) => {
+          // 撞擊後的快慢會慢慢回到固定的飄移速度，不會停下來也不會越撞越快
+          const speed = Math.hypot(b.vx, b.vy) || 1;
+          const ease = 1 + (cruise / speed - 1) * Math.min(1, dt * 1.5);
+          b.vx *= ease;
+          b.vy *= ease;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+        });
+        balloons.forEach((a, i) => balloons.slice(i + 1).forEach((b) => {
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const overlap = a.r + b.r - dist;
+          if (overlap <= 0) return;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const ma = a.r * a.r;
+          const mb = b.r * b.r;
+          const shareA = mb / (ma + mb);
+          a.x -= nx * overlap * shareA;
+          a.y -= ny * overlap * shareA;
+          b.x += nx * overlap * (1 - shareA);
+          b.y += ny * overlap * (1 - shareA);
+          const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (closing <= 0) return;
+          a.vx -= 2 * closing * shareA * nx;
+          a.vy -= 2 * closing * shareA * ny;
+          b.vx += 2 * closing * (1 - shareA) * nx;
+          b.vy += 2 * closing * (1 - shareA) * ny;
+        }));
+        balloons.forEach((b) => {
+          if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); }
+          if (b.x > width - b.r) { b.x = width - b.r; b.vx = -Math.abs(b.vx); }
+          if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); }
+          if (b.y > height - b.r) { b.y = height - b.r; b.vy = -Math.abs(b.vy); }
+          b.tilt += (Math.max(-7, Math.min(7, (b.vx / cruise) * 5)) - b.tilt) * Math.min(1, dt * 2);
+        });
+      };
+      const draw = () => balloons.forEach((b) => {
+        b.el.style.transform = `translate(${b.x - b.w / 2}px, ${b.y - b.h / 2}px) rotate(${b.tilt}deg)`;
+      });
+
+      // 先把隨機位置推開到不重疊，再開始顯示
+      for (let i = 0; i < 400; i++) step(0);
+      draw();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // 切換全螢幕或版面改變時重新調整大小
+      new ResizeObserver(fitBalloons).observe(field);
+      let last = performance.now();
+      const frame = (now) => {
+        if (!field.isConnected || $("revealShow").classList.contains("hidden")) return;
+        step(Math.min(0.05, Math.max(0, now - last) / 1000));
+        last = now;
+        draw();
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+
     function renderRevealShow() {
       const rows = state.revealShowRows;
       const step = state.revealStep;
-      $("revealShowPrevBtn").disabled = step === 0;
+      $("revealShowPrevBtn").disabled = step === -1;
       $("revealShowNextBtn").disabled = false;
+      if (step === -1) return renderHintBalloons();
       if (step >= rows.length * REVEAL_STEPS) {
         $("revealShowProgress").textContent = `全部 ${rows.length} 組揭曉完成`;
         $("revealShowNextBtn").textContent = "結束";
@@ -1683,8 +1816,7 @@
       saveRevealProgress();
       $("revealShow").classList.remove("hidden");
       document.body.style.overflow = "hidden";
-      if (state.revealStep === 0) rollNextGroup();
-      else renderRevealShow();
+      renderRevealShow();
       $("revealShowNextBtn").focus();
     }
 
@@ -1698,7 +1830,7 @@
       if (state.revealRollTimer) return;
       const end = state.revealShowRows.length * REVEAL_STEPS;
       const next = state.revealStep + delta;
-      if (next < 0) return;
+      if (next < -1) return;
       if (next > end) return closeRevealShow();
       state.revealStep = next;
       saveRevealProgress();
